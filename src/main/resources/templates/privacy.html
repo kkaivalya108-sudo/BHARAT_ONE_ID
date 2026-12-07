@@ -19,12 +19,12 @@
     <section class="panel">
         <h2>What this demo saves</h2>
         <ul>
-            <li>A random internal account number and a reference to the local sign-in provider. Bharat OneID's app database does not store your password or email; the separate local Keycloak sign-in service manages the demo login.</li>
+            <li>A random internal account number and a separate credential record containing your OneID number and a BCrypt password hash. The app does not store the submitted password in plaintext or require an email address.</li>
             <li>Your profile details, optional contact and location fields, optional profile categories, annual household income, and two programme practice answers.</li>
             <li>Up to ten generated PNG/JPEG sample images (maximum 5 MB each) for identity, tax, caste, income, or other document categories. Images are stored in PostgreSQL and served only to the signed-in account that uploaded them.</li>
             <li>Practice program application outcomes and a short activity history for your local demo account.</li>
         </ul>
-        <p class="muted">The sign-in provider is Keycloak in this local setup. Application records are practice records; no government service receives them.</p>
+        <p class="muted">Sign-in is managed by this application using records in PostgreSQL. Application records are practice records; no government service receives them.</p>
     </section>
 
     <section class="panel">

@@ -1,7 +1,6 @@
 package in.bharatoneid.security;
 
 import java.io.IOException;
-import java.net.URI;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import in.bharatoneid.common.web.ApiProblemDetails;
@@ -30,14 +29,14 @@ public class ApiAuthenticationFailureHandler implements AuthenticationEntryPoint
     public void commence(HttpServletRequest request, HttpServletResponse response,
             AuthenticationException exception) throws IOException, ServletException {
         writeProblem(request, response, HttpStatus.UNAUTHORIZED, "unauthorized",
-                "The access token is missing, expired, or invalid.");
+            "Sign in to access this resource.");
     }
 
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response,
             AccessDeniedException exception) throws IOException, ServletException {
         writeProblem(request, response, HttpStatus.FORBIDDEN, "forbidden",
-                "The access token does not include the required API permission.");
+            "Your account does not have permission to access this resource.");
     }
 
     private void writeProblem(HttpServletRequest request, HttpServletResponse response, HttpStatus status,

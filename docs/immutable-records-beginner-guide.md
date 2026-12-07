@@ -24,4 +24,4 @@ Database administrators with superuser access are trusted. A superuser can disab
 
 ## How it takes effect
 
-When the app next starts against its PostgreSQL database, Flyway applies V10 automatically. Existing rows remain as they are. No database reset is needed. Do not delete the Docker database volume just to apply this migration; doing so would erase local demo accounts and applications.
+When the app next starts against Supabase PostgreSQL, Flyway applies V10 automatically. Existing rows remain as they are. No database reset is needed. Compose only runs the app and does not own or delete the Supabase database.

@@ -34,6 +34,6 @@ Older practice applications were created before the evaluator existed. Flyway mi
 
 ## Run the current core
 
-From the project folder, run `docker compose up --build -d app`. The app applies V5 automatically while keeping the existing PostgreSQL data. Sign in at `http://localhost:8080`, open the fictional program, answer only for an imaginary applicant, and submit the practice record. Its detail page shows the demo result and rules version.
+From the project folder, run `docker compose up --build -d app`. The app applies V5 automatically to the existing Supabase PostgreSQL database. Sign in at `http://localhost:8080`, open the fictional program, answer only for an imaginary applicant, and submit the practice record. Its detail page shows the demo result and rules version.
 
 Before adding real eligibility rules or collecting real applicant answers, the product owner must approve the criteria and privacy/legal review must define allowed data, retention, authorization, and change control.

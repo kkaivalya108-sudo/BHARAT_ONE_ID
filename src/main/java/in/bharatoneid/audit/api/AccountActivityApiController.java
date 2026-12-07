@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+import in.bharatoneid.security.OneIdPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -29,16 +29,12 @@ public class AccountActivityApiController {
     }
 
     @GetMapping
-    public ActivityPageResponse activity(@AuthenticationPrincipal Jwt token,
+    public ActivityPageResponse activity(@AuthenticationPrincipal OneIdPrincipal token,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         if (page < 0 || size < 1 || size > 50) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Page must be 0 or greater and size must be between 1 and 50");
-        }
-        if (token.getSubject() == null || token.getIssuer() == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
-                    "Access token is missing required identity claims");
         }
         var person = accounts.findOrCreate(token.getIssuer().toString(), token.getSubject());
         return ActivityPageResponse.from(auditLogs.activityPage(person.getId(), page, size));

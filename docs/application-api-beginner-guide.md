@@ -4,7 +4,7 @@
 
 An **API** is a way for one program to ask another program to do something. Bharat OneID's browser pages already use the same application services. The new versioned API lets another approved screen, such as a future phone app, list, create, view, and withdraw the same practice records.
 
-These routes require a valid Keycloak access token with the `oneid-api-audience` permission. You do not need this API to use the website. The API only handles fictional demo applications and is not connected to any real public service.
+These routes require the same signed-in session as the website. State-changing API calls also require the session's CSRF token. You do not need this API to use the website. The API only handles fictional demo applications and is not connected to any real public service.
 
 ## Available actions
 
@@ -17,7 +17,7 @@ These routes require a valid Keycloak access token with the `oneid-api-audience`
 | `GET /api/v1/me/activity` | Lists safe descriptions and dates for the signed-in account's own activity |
 | `GET /api/v1/me` | Shows the signed-in person's own local reference and fictional OneID profile |
 
-The `{applicationId}` section is replaced with the UUID of the record. The server checks both that ID and the account from the token, so knowing another person's UUID does not grant access.
+The `{applicationId}` section is replaced with the UUID of the record. The server checks both that ID and the signed-in account, so knowing another person's UUID does not grant access.
 
 ## Creating a demo record
 
@@ -49,15 +49,15 @@ The response includes an `items` list and page information such as the total num
 - `201 Created`: a practice record was created. The response includes its ID and a `Location` header linking to it.
 - `204 No Content`: withdrawal was recorded (or had already been recorded), so there is no response body.
 - `400 Bad Request`: the request is malformed or missing required values.
-- `401 Unauthorized`: an access token is missing, expired, or invalid.
-- `403 Forbidden`: the token does not have the API permission.
+- `401 Unauthorized`: there is no signed-in session.
+- `403 Forbidden`: the signed-in account does not have permission or the CSRF token is invalid.
 - `404 Not Found`: the program/application does not exist, is inactive, or does not belong to the signed-in account.
 
 ## New terms
 
 - **Versioned route**: `/api/v1` means the API's first published shape. Later incompatible changes can be introduced under a new version.
-- **Bearer token**: a short-lived access token sent with a request to prove that it is authenticated. Treat it like a password and never share it.
-- **Scope**: a permission recorded in the access token. This API needs `oneid-api-audience`.
+- **Session cookie**: a browser cookie that identifies a server-side sign-in session. Keep it private like a password.
+- **CSRF token**: a per-session value required for requests that change data.
 - **JSON**: a text format for structured data, using names and values inside braces.
 - **Request header**: small extra information sent alongside the request, such as the retry key.
 - **Response code**: a number that summarizes whether the server completed the request.

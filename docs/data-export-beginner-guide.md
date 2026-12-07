@@ -4,7 +4,7 @@
 
 Sign in to the local demo and open the home page. In the **Your data** section, choose **Download my data**. Your browser downloads a file named `bharat-oneid-my-data.json`.
 
-The same export is also available to an authenticated API client at `GET /api/v1/me/export`. The API uses the same Keycloak bearer token and scope as the other protected `/api/v1` routes.
+The same export is also available to a signed-in API client at `GET /api/v1/me/export`. The API uses the same session cookie as the browser pages.
 
 ## What the file contains
 
@@ -14,7 +14,7 @@ The same export is also available to an authenticated API client at `GET /api/v1
 - Friendly descriptions and times for your safe account activity
 - A format version and a note describing the learning-demo limits
 
-The app looks up the account from your signed-in session or access token. You cannot supply another account ID to download someone else's records.
+The app looks up the account from your signed-in session. You cannot supply another account ID to download someone else's records.
 
 ## What the file leaves out
 
@@ -28,5 +28,5 @@ Each download is added to your account activity as “You downloaded a copy of y
 
 - **JSON** is a plain-text format for structured data. It can be opened in a text editor and is commonly used to exchange data between programs.
 - **API** is a program-to-program way to request information or perform an action.
-- **Bearer token** is a temporary credential an API client sends to prove it has signed in. Do not share it or put it in an exported file.
+- **Session cookie** is a temporary credential the browser or API client sends to prove it has signed in. Do not share it or put it in an exported file.
 - **no-store** is an HTTP instruction asking the browser and caches not to keep a reusable cached response.

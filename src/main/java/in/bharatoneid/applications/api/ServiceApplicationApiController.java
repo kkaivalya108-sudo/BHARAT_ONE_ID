@@ -16,7 +16,7 @@ import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+import in.bharatoneid.security.OneIdPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -44,7 +44,7 @@ public class ServiceApplicationApiController {
     }
 
     @GetMapping
-    public ApplicationPageResponse listMine(@AuthenticationPrincipal Jwt token,
+    public ApplicationPageResponse listMine(@AuthenticationPrincipal OneIdPrincipal token,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "ALL") DemoApplicationStatus status,
@@ -59,7 +59,7 @@ public class ServiceApplicationApiController {
     }
 
     @PostMapping
-    public ResponseEntity<ApplicationDetailsResponse> submit(@AuthenticationPrincipal Jwt token,
+    public ResponseEntity<ApplicationDetailsResponse> submit(@AuthenticationPrincipal OneIdPrincipal token,
             @RequestHeader("Idempotency-Key") UUID idempotencyKey,
             @Valid @RequestBody CreateApplicationRequest request) {
         Person person = currentPerson(token);
@@ -72,25 +72,21 @@ public class ServiceApplicationApiController {
     }
 
     @GetMapping("/{applicationId}")
-    public ApplicationDetailsResponse getMine(@AuthenticationPrincipal Jwt token,
+    public ApplicationDetailsResponse getMine(@AuthenticationPrincipal OneIdPrincipal token,
             @PathVariable UUID applicationId) {
         Person person = currentPerson(token);
         return ApplicationDetailsResponse.from(applications.detailsForPerson(applicationId, person.getId()));
     }
 
     @PostMapping("/{applicationId}/withdraw")
-    public ResponseEntity<Void> withdraw(@AuthenticationPrincipal Jwt token,
+    public ResponseEntity<Void> withdraw(@AuthenticationPrincipal OneIdPrincipal token,
             @PathVariable UUID applicationId) {
         Person person = currentPerson(token);
         applications.withdrawDemoApplication(applicationId, person.getId());
         return ResponseEntity.noContent().build();
     }
 
-    private Person currentPerson(Jwt token) {
-        if (token.getSubject() == null || token.getIssuer() == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
-                    "Access token is missing required identity claims");
-        }
+    private Person currentPerson(OneIdPrincipal token) {
         return accounts.findOrCreate(token.getIssuer().toString(), token.getSubject());
     }
 

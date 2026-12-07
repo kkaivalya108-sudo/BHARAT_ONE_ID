@@ -8,12 +8,10 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+import in.bharatoneid.security.OneIdPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
-import org.springframework.http.HttpStatus;
 
 /** Lets an authenticated API caller download only their own minimized demo data. */
 @RestController
@@ -32,11 +30,7 @@ public class PersonalDataExportApiController {
     }
 
     @GetMapping
-    public ResponseEntity<?> download(@AuthenticationPrincipal Jwt token) {
-        if (token.getSubject() == null || token.getIssuer() == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
-                    "Access token is missing required identity claims");
-        }
+    public ResponseEntity<?> download(@AuthenticationPrincipal OneIdPrincipal token) {
         var person = accounts.findOrCreate(token.getIssuer().toString(), token.getSubject());
         auditLogs.personalDataExported(person.getId());
         return ResponseEntity.ok()

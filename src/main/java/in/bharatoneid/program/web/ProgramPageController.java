@@ -5,7 +5,7 @@ import in.bharatoneid.program.application.ProgramEligibilityService;
 import in.bharatoneid.identity.application.IdentityAccountService;
 import in.bharatoneid.identity.application.OneIdProfileService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import in.bharatoneid.security.OneIdPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,7 +29,7 @@ public class ProgramPageController {
 
     @GetMapping("/programs")
     public String programs(@RequestParam(defaultValue = "") String q,
-            @AuthenticationPrincipal OidcUser user, Model model) {
+            @AuthenticationPrincipal OneIdPrincipal user, Model model) {
         var person = accounts.find(user.getIssuer().toString(), user.getSubject());
         var profile = profiles.getOrCreate(person.getId());
         var cards = catalog.searchActivePrograms(q).stream()

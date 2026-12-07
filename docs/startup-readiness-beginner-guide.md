@@ -2,7 +2,7 @@
 
 ## Why the page can fail during startup
 
-When Docker rebuilds the app, it first builds the Java program, starts the container, connects it to PostgreSQL and Keycloak, and then Spring Boot starts its web server. During those steps, the container can exist before the website is ready to answer browser requests. Opening the site too early can show a connection error.
+When Docker rebuilds the app, it first builds the Java program, starts the container, connects it to Supabase PostgreSQL, and then Spring Boot starts its web server. During those steps, the container can exist before the website is ready to answer browser requests. Opening the site too early can show a connection error.
 
 ## What changed
 

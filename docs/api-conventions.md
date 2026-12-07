@@ -1,6 +1,6 @@
 # API naming and response conventions
 
-These conventions guide the project's APIs. `GET /api/v1/me`, `/api/v1/me/activity`, `/api/v1/me/export`, `/api/v1/programs`, and `/api/v1/service-applications` are protected API endpoints. Browser pages also provide a demo application flow; those browser routes use a sign-in session and are not the versioned API.
+These conventions guide the project's APIs. `GET /api/v1/me`, `/api/v1/me/activity`, `/api/v1/me/export`, `/api/v1/programs`, and `/api/v1/service-applications` are protected API endpoints. Browser pages also provide a demo application flow; the browser and API share the same signed-in session.
 
 - Prefix public routes with `/api/v1`.
 - Use plural, lowercase, kebab-case resource nouns: `/api/v1/service-applications`.
@@ -16,19 +16,19 @@ These conventions guide the project's APIs. `GET /api/v1/me`, `/api/v1/me/activi
 
 ## Current protected example: `GET /api/v1/me`
 
-This endpoint uses the signed-in token's trusted issuer and subject to find or create the caller's private `persons` row. It returns the internal `personId` UUID, issuer, and that person's fictional OneID profile. It never returns the raw token or Keycloak subject. The endpoint is for the current caller only and requires the API audience and `oneid-api-audience` scope.
+This endpoint uses the signed-in session to find the caller's private `persons` row. It returns the internal `personId` UUID, local issuer, and that person's fictional OneID profile. It never returns a password or session cookie. The endpoint is for the current caller only.
 
 ## Current protected example: `GET /api/v1/programs`
 
-Returns the active program catalog. It contains public program metadata only and requires the API audience and `oneid-api-audience` scope. The demo catalog entry is fictional and must not be presented as a real program or eligibility decision.
+Returns the active program catalog. It contains public program metadata only and requires a signed-in session. The demo catalog entry is fictional and must not be presented as a real program or eligibility decision.
 
 ## Protected application API
 
-`/api/v1/service-applications` supports listing the caller's practice records, creating one using fictional answers saved in the person's profile, reading one owned record, and recording a withdrawal. Every route requires the `oneid-api-audience` scope and derives the person from the trusted token's issuer and subject. The list route uses zero-based `page` and `size` query parameters (defaults: 0 and 20; maximum size: 50), ordered newest first. The submit route requires a UUID `Idempotency-Key`; reuse the same key for a retry of the same action. The application row stores the demo result and ruleset version, not the profile answers.
+`/api/v1/service-applications` supports listing the caller's practice records, creating one using fictional answers saved in the person's profile, reading one owned record, and recording a withdrawal. Every route requires a signed-in session and derives the person from the authenticated principal. State-changing requests require the session's CSRF token. The list route uses zero-based `page` and `size` query parameters (defaults: 0 and 20; maximum size: 50), ordered newest first. The submit route requires a UUID `Idempotency-Key`; reuse the same key for a retry of the same action. The application row stores the demo result and ruleset version, not the profile answers.
 
 ## Protected account activity API
 
-`GET /api/v1/me/activity` returns a paginated list of safe event descriptions and UTC timestamps for the account identified by the caller's token. It does not accept a person ID, expose raw audit metadata, or return another account's events. It requires `oneid-api-audience`; `page` is zero-based (default 0) and `size` defaults to 20 with a maximum of 50.
+`GET /api/v1/me/activity` returns a paginated list of safe event descriptions and UTC timestamps for the account identified by the caller's session. It does not accept a person ID, expose raw audit metadata, or return another account's events. `page` is zero-based (default 0) and `size` defaults to 20 with a maximum of 50.
 
 ## Protected account data export API
 

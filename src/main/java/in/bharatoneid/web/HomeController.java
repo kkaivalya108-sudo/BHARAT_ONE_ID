@@ -5,7 +5,7 @@ import in.bharatoneid.identity.application.IdentityAccountService;
 import in.bharatoneid.identity.application.OneIdDocumentService;
 import in.bharatoneid.identity.application.OneIdProfileService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import in.bharatoneid.security.OneIdPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,7 +27,7 @@ public class HomeController {
     }
 
     @GetMapping("/")
-    public String home(@AuthenticationPrincipal OidcUser user, Model model) {
+    public String home(@AuthenticationPrincipal OneIdPrincipal user, Model model) {
         model.addAttribute("user", user);
         if (user != null) {
             var person = accounts.find(user.getIssuer().toString(), user.getSubject());

@@ -2,13 +2,13 @@
 
 ## What V1 is
 
-V1 is a complete, local student demonstration of the Bharat OneID idea. It shows privacy-conscious sign-in, a fictional service catalog, practice eligibility evaluation, application history, and supporting engineering controls. It is a single Spring Boot modular monolith with PostgreSQL and a local Keycloak identity provider.
+V1 is a complete, local student demonstration of the Bharat OneID idea. It shows privacy-conscious sign-in, a fictional service catalog, practice eligibility evaluation, application history, and supporting engineering controls. It is a single Spring Boot modular monolith with PostgreSQL and database-backed OneID/password accounts.
 
 V1 is not a government service, a production identity platform, or a real eligibility decision system. Do not enter real citizen identity, government numbers, documents, benefit applications, or answers.
 
 ## A complete demonstration path
 
-1. Start the local Docker Compose services and sign in using the fictional Keycloak user described in the README.
+1. Start the local Docker Compose services, create a fictional account, and sign in with its OneID number and password.
 2. Browse or search the fictional programs.
 3. Open **OneID profile**, enter invented sample details and answers, and save the profile.
 4. Open a program, confirm it is a practice flow, and create a practice application using the saved sample answers.
@@ -19,14 +19,14 @@ V1 is not a government service, a production identity platform, or a real eligib
 
 ## Included in V1
 
-- Local OpenID Connect sign-in through Keycloak. Bharat OneID stores a random internal account UUID and the issuer/subject pair, plus a user-owned fictional profile; it does not store the password or profile email.
+- Local OneID/password sign-in with BCrypt hashes and JDBC-backed sessions. Bharat OneID stores a random internal account UUID, credential hash, and user-owned fictional profile; it does not require an email address.
 - Three fictional catalog entries with search.
 - A practice application journey using fictional profile answers, a frozen ruleset version, pagination, status filters, idempotent submission retries, and append-only lifecycle history.
 - A separate staff role, aggregate-only dashboard, fictional review decisions, applicant response flow, and append-only decision history.
 - A PostgreSQL runtime role separate from the Flyway migration owner. The runtime role cannot UPDATE or DELETE audit history. V10 adds triggers that also reject edits/deletions to audit history and published fictional rules.
 - Safe account activity, a minimized account-data JSON download, and append-only export activity.
 - A local Resilience4j demonstration for simulated success, failure, timeout, retries, circuit-breaker behavior, and a `PENDING_VERIFICATION` fallback.
-- A scoped bearer-token API, standard API error responses, request correlation IDs, health/readiness endpoints, and protected metrics.
+- A session-protected API with CSRF checks for state-changing requests, standard API error responses, request correlation IDs, health/readiness endpoints, and admin-protected metrics.
 - Flyway migrations, Docker Compose, architecture notes, threat model, API contract, and beginner guides.
 
 ## Explicitly outside V1
@@ -47,6 +47,6 @@ docker compose up --build -d
 docker compose ps
 ```
 
-Wait for `app` to show `Up (healthy)`, then open [http://localhost:8080](http://localhost:8080). The readiness endpoint is [http://localhost:8080/actuator/health/readiness](http://localhost:8080/actuator/health/readiness). Do not use `docker compose down -v` unless you intend to erase the local database volume.
+Wait for `app` to show `Up (healthy)`, then open [http://localhost:8080](http://localhost:8080). The readiness endpoint is [http://localhost:8080/actuator/health/readiness](http://localhost:8080/actuator/health/readiness). `docker compose down` stops only the app; Supabase retains the database.
 
 For setup details and local demo credentials, see [README.md](../README.md). For the provider simulation, see [the beginner reliability guide](provider-resilience-beginner-guide.md).

@@ -3,17 +3,18 @@ info:
   title: Bharat OneID Demo API
   version: 1.0.0
   description: >-
-    Protected API for the fictional local learning application. It does not submit
-    real benefit applications or make real eligibility decisions.
+    Protected API for the fictional local learning application. Sign in through the
+    website and send the SESSION cookie; state-changing calls also need a CSRF token.
+    It does not submit real benefit applications or make real eligibility decisions.
 servers:
   - url: http://localhost:8080
 security:
-  - bearerToken: []
+  - sessionCookie: []
 paths:
   /api/v1/me:
     get:
       summary: Read the signed-in person's own local account and demo profile
-      description: The account is derived from the access token. The fictional profile is self-managed, unverified, and not visible to staff.
+      description: The account is derived from the signed-in session. The fictional profile is self-managed, unverified, and not visible to staff.
       responses:
         '200':
           description: Current account reference and fictional profile
@@ -197,10 +198,10 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
 components:
   securitySchemes:
-    bearerToken:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: SESSION
   parameters:
     ApplicationId:
       name: applicationId
@@ -209,12 +210,12 @@ components:
       schema: { type: string, format: uuid }
   responses:
     Unauthorized:
-      description: Missing, expired, or invalid access token
+      description: Missing or expired sign-in session
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
     Forbidden:
-      description: Access token lacks the required API scope
+      description: The account lacks the required role or the CSRF token is invalid
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }

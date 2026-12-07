@@ -4,7 +4,7 @@
 
 When a person signs in for the first time, Bharat OneID creates a small private `persons` row and writes an `identity.account.created` history entry. After every successful browser sign-in, it also writes an `identity.sign-in.succeeded` entry. Downloading a personal demo-data copy also adds an `identity.personal-data.exported` entry. That way, a returning demo account still produces visible sign-in and export events.
 
-An **audit event** is a small history entry that helps answer “what happened?” It is not a copy of the user's profile. This first event contains the internal random account ID, the event name, the result, and (when the request has one) a correlation ID. Its metadata is an empty JSON object. It does not contain an email address, password, access token, Keycloak subject, national ID, or document.
+An **audit event** is a small history entry that helps answer “what happened?” It is not a copy of the user's profile. This first event contains the internal random account ID, the event name, the result, and (when the request has one) a correlation ID. Its metadata is an empty JSON object. It does not contain an email address, password, password hash, session cookie, national ID, or document.
 
 ## How the pieces work together
 

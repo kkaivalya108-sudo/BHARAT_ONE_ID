@@ -8,26 +8,28 @@ import java.util.HexFormat;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import in.bharatoneid.audit.application.AuditLogService;
 import in.bharatoneid.identity.persistence.Person;
 import in.bharatoneid.identity.persistence.PersonRepository;
+import in.bharatoneid.security.OneIdPrincipal;
 
 @Service
 public class IdentityRegistrationService {
     private final JdbcTemplate jdbc;
     private final PersonRepository people;
-    private final KeycloakAccountProvisioner keycloak;
+    private final PasswordEncoder passwordEncoder;
     private final OneIdProfileService profiles;
     private final AuditLogService audit;
 
     public IdentityRegistrationService(JdbcTemplate jdbc, PersonRepository people,
-            KeycloakAccountProvisioner keycloak, OneIdProfileService profiles, AuditLogService audit) {
+            PasswordEncoder passwordEncoder, OneIdProfileService profiles, AuditLogService audit) {
         this.jdbc = jdbc;
         this.people = people;
-        this.keycloak = keycloak;
+        this.passwordEncoder = passwordEncoder;
         this.profiles = profiles;
         this.audit = audit;
     }
@@ -74,22 +76,20 @@ public class IdentityRegistrationService {
         if (rfidUidDigest == null || !rfidUidDigest.matches("(?i)[0-9a-f]{64}")) {
             throw new IllegalArgumentException("Scan the demo card again before creating this account.");
         }
-        String keycloakSubject = keycloak.createAccount(oneIdNumber, displayName.strip(), password);
-        try {
-            Person person = new Person(personId, "http://localhost:8081/realms/bharat-oneid", keycloakSubject, Instant.now());
-            people.saveAndFlush(person);
-            profiles.update(personId, displayName, state, gender, birthDate, demoPhone, district, language,
-                    caste, religion, annualIncome);
-            jdbc.update("""
-                    INSERT INTO oneid_hardware_credentials (person_id, rfid_uid_sha256, fingerprint_slot)
-                    VALUES (?, ?, ?)
-                    """, personId, rfidUidDigest.toLowerCase(), fingerprintSlot);
-            audit.accountCreated(personId);
-            return oneIdNumber;
-        } catch (RuntimeException exception) {
-            keycloak.deleteAccount(keycloakSubject);
-            throw exception;
-        }
+        Person person = new Person(personId, OneIdPrincipal.IDENTITY_ISSUER, oneIdNumber, Instant.now());
+        people.saveAndFlush(person);
+        jdbc.update("""
+                INSERT INTO oneid_user_credentials (person_id, oneid_number, password_hash)
+                VALUES (?, ?, ?)
+                """, personId, oneIdNumber, passwordEncoder.encode(password));
+        profiles.update(personId, displayName, state, gender, birthDate, demoPhone, district, language,
+                caste, religion, annualIncome);
+        jdbc.update("""
+                INSERT INTO oneid_hardware_credentials (person_id, rfid_uid_sha256, fingerprint_slot)
+                VALUES (?, ?, ?)
+                """, personId, rfidUidDigest.toLowerCase(), fingerprintSlot);
+        audit.accountCreated(personId);
+        return oneIdNumber;
     }
 
     @Transactional(readOnly = true)
