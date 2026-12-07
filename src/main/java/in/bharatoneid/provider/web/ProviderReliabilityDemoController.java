@@ -4,7 +4,7 @@ import in.bharatoneid.identity.application.IdentityAccountService;
 import in.bharatoneid.provider.application.ResilientVerificationService;
 import in.bharatoneid.provider.domain.DemoProviderScenario;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import in.bharatoneid.security.OneIdPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,7 +30,7 @@ public class ProviderReliabilityDemoController {
 
     @PostMapping("/provider-demo")
     public String run(@RequestParam DemoProviderScenario scenario,
-            @AuthenticationPrincipal OidcUser user, Model model) {
+            @AuthenticationPrincipal OneIdPrincipal user, Model model) {
         var person = accounts.find(user.getIssuer().toString(), user.getSubject());
         var result = verification.verify(person.getId(), scenario).toCompletableFuture().join();
         model.addAttribute("scenario", scenario);

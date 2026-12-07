@@ -12,13 +12,10 @@ The project does **not** verify real identity, process real benefits, or make re
 Bharat_one_id/
 ├── .env                         local passwords; private and ignored by Git
 ├── .env.example                 sample names/values used to create a local .env
-├── compose.yaml                 starts the app, PostgreSQL, and Keycloak
+├── compose.yaml                 starts the app; Supabase hosts PostgreSQL
 ├── Dockerfile                   instructions for packaging the Spring app
 ├── pom.xml                      Maven project, Java version, libraries, version 1.0.0
 ├── README.md                    main project introduction and quick start
-├── docker/
-│   ├── postgres/init/            creates separate database logins on first setup
-│   └── keycloak/realm/           local sign-in realm and fictional demo account
 ├── docs/                         architecture, API, security, and beginner guides
 └── src/main/
     ├── java/in/bharatoneid/      Java code, organized by project capability
@@ -42,13 +39,13 @@ Bharat_one_id/
 
 The project is a **modular monolith**: one Spring Boot app is split into capability folders. The app has one deployable program, while each folder owns a kind of work.
 
-- `identity/` links a Keycloak sign-in to a random internal account ID and creates the data export.
+- `identity/` manages local account records, profile data, and the data export.
 - `program/` reads the fictional program catalog.
 - `eligibility/` compares imaginary answers with the selected version of the fictional rules.
 - `applications/` creates, lists, views, paginates, filters, and withdraws practice records.
 - `audit/` writes and reads safe account activity entries.
 - `provider/` contains the in-app provider simulator and Resilience4j reliability demo.
-- `security/` controls browser sign-in and protected API access.
+- `security/` verifies database-backed passwords and controls sessions, CSRF, admin roles, and API access.
 - `common/web/` contains shared web behavior such as request IDs, safe error pages, and UTC date formatting.
 - `web/` contains the signed-in home page controller.
 
@@ -64,7 +61,7 @@ Inside a capability, common file roles are:
 ## Important configuration and database files
 
 - `src/main/resources/application.yaml` contains app settings such as the database connection, health endpoints, and Resilience4j demo time limits/retries.
-- `docker/postgres/init/001-roles.sql` runs only when PostgreSQL initializes a new empty data volume. It creates the bootstrap, migration, and app database logins.
+- `docs/vercel-supabase-deployment.md` explains Supabase role setup and the required environment variables.
 - `src/main/resources/db/migration/V1__...sql` through `V10__...sql` are numbered database changes. Flyway remembers which ran; normally you do not edit an already-applied migration or reset the database to add a new one.
 - `src/main/resources/templates/` contains the browser pages.
 - `src/main/resources/static/css/site.css` contains the shared page styles.
@@ -89,8 +86,8 @@ Inside a capability, common file roles are:
 
 - **Spring Boot** is the Java framework that starts the web app and connects its features.
 - **PostgreSQL** is the database that saves accounts, programs, applications, and activity.
-- **Keycloak** is a separate local service that checks the fictional sign-in account. The app does not store its password.
-- **OpenID Connect (OIDC)** is a standard way for one service to sign a person in through an identity provider.
+- **BCrypt** is a password-hashing algorithm used to verify a password without storing its original value.
+- **Session** is server-side sign-in state stored in PostgreSQL and represented by a browser cookie.
 - **Flyway** applies numbered SQL migrations in order.
 - **Append-only** means the normal application database login can add a history entry but cannot rewrite or delete old ones.
 - **UUID** is a randomly generated identifier, not a name or national ID.
@@ -106,7 +103,7 @@ Inside a capability, common file roles are:
 5. Open `http://localhost:8080` and sign in using the fictional local account listed in the README.
 6. Try the demo path described in [the V1 release guide](../docs/v1-release.md).
 
-`docker compose down` stops the containers but keeps saved demo data. `docker compose down -v` also deletes the local database volume and all demo accounts/applications stored there.
+`docker compose down` stops the app container only. Supabase remains online and retains its data.
 
 ## V1 boundaries
 

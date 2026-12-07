@@ -8,7 +8,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import in.bharatoneid.security.OneIdPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
@@ -27,7 +27,7 @@ public class PersonalDataExportPageController {
     }
 
     @GetMapping("/account/export")
-    public ResponseEntity<?> download(@AuthenticationPrincipal OidcUser user) {
+    public ResponseEntity<?> download(@AuthenticationPrincipal OneIdPrincipal user) {
         var person = accounts.find(user.getIssuer().toString(), user.getSubject());
         auditLogs.personalDataExported(person.getId());
         return ResponseEntity.ok()

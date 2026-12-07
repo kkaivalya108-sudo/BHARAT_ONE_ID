@@ -7,7 +7,7 @@ RUN mvn -B -DskipTests package
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 RUN groupadd --system spring && useradd --system --gid spring spring
-COPY --from=build /workspace/target/bharat-oneid-1.0.0.jar app.jar
+COPY --from=build /workspace/target/*.jar app.jar
 USER spring:spring
 EXPOSE 8080
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-jar", "/app/app.jar"]

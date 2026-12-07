@@ -7,7 +7,7 @@ Sign in, open **OneID profile**, and enter invented sample answers. Then open **
 ## What happens after you press the button
 
 1. The browser sends your confirmation that you understand this is a demo. Spring's built-in **CSRF protection** checks that the form came from a page created by this app.
-2. The app uses the signed-in Keycloak identity to find your internal `persons` row. It does not copy your password, email, or Keycloak subject into the application record.
+2. The app uses the signed-in database principal to find your internal `persons` row. It does not copy your password, password hash, or credential data into the application record.
 3. The eligibility service reads the two fictional answers from your OneID demo profile, loads the latest effective ruleset version for the program, and evaluates the result. The application record does not copy the answers; they remain in your profile until you change them.
 4. The app creates a row with an internal application UUID, your internal person UUID, program UUID, demo status, timestamp, ruleset UUID/version, and the demo result. A **frozen ruleset** means later policy versions do not rewrite the version recorded on this application.
 5. In the same database transaction, the app records a `demo.application.submitted` history event and append-only audit events. If any write fails, all writes roll back together.

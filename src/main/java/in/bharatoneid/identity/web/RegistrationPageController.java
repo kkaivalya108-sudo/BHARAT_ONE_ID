@@ -8,8 +8,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,7 +19,6 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
 import in.bharatoneid.identity.application.IdentityRegistrationService;
-import in.bharatoneid.identity.application.KeycloakAccountProvisioner;
 import jakarta.servlet.http.HttpSession;
 
 @Controller
@@ -37,30 +34,14 @@ public class RegistrationPageController {
     private static final List<String> LANGUAGES = List.of("Assamese", "Bengali", "Bodo", "Dogri", "English", "Gujarati", "Hindi", "Kannada", "Kashmiri", "Konkani", "Maithili", "Malayalam", "Manipuri", "Marathi", "Nepali", "Odia", "Punjabi", "Sanskrit", "Santali", "Sindhi", "Tamil", "Telugu", "Urdu", "Other");
 
     private final IdentityRegistrationService registrations;
-    private final KeycloakAccountProvisioner keycloak;
 
-    public RegistrationPageController(IdentityRegistrationService registrations,
-            KeycloakAccountProvisioner keycloak) {
+    public RegistrationPageController(IdentityRegistrationService registrations) {
         this.registrations = registrations;
-        this.keycloak = keycloak;
     }
 
     @GetMapping("/login")
-    public String login(@AuthenticationPrincipal OidcUser user) {
-        // Keep the login form available to switch from one signed-in OneID to another.
+    public String login() {
         return "login";
-    }
-
-    @PostMapping("/login/continue")
-    public String continueLogin(@RequestParam String oneIdNumber, HttpSession session) {
-        if (!oneIdNumber.matches("(?i)BOI-[A-F0-9]{32}")) return "redirect:/login?invalidId";
-        try {
-            keycloak.disableLocalProfileVerification(oneIdNumber.toUpperCase());
-        } catch (RuntimeException unavailable) {
-            return "redirect:/login?profileSetupUnavailable";
-        }
-        session.setAttribute("oneid.login.expected", oneIdNumber.toUpperCase());
-        return "redirect:/oauth2/authorization/keycloak?oneIdNumber=" + oneIdNumber.toUpperCase();
     }
 
     @GetMapping("/signup")
@@ -163,8 +144,10 @@ public class RegistrationPageController {
                 || !Boolean.TRUE.equals(session.getAttribute(FINGERPRINT_ENROLLED)) || !(uidValue instanceof String uid)) {
             return "redirect:/signup?hardwareRequired";
         }
-        if (password.length() < 12 || password.length() > 128) {
-            return renderSignup(session, model, values, "Choose a password between 12 and 128 characters.");
+        if (password.length() < 12 || password.length() > 128
+                || password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            return renderSignup(session, model, values,
+                    "Choose a password of at least 12 characters and no more than 72 UTF-8 bytes.");
         }
         if (!MessageDigest.isEqual(password.getBytes(StandardCharsets.UTF_8), confirmPassword.getBytes(StandardCharsets.UTF_8))) {
             return renderSignup(session, model, values, "The two passwords do not match.");
@@ -210,9 +193,6 @@ public class RegistrationPageController {
         if (message == null || message.isBlank()) return "We could not create the account. Check the details and hardware, then try again.";
         if (message.contains("oneid_hardware_credentials") || message.contains("duplicate key")) {
             return "That card or sensor slot is already linked to another local account. Try another demo card or restart the local sensor setup.";
-        }
-        if (message.contains("identity provider") || message.contains("Keycloak") || message.contains("account registration")) {
-            return "The local sign-in service could not create the account. Check that Keycloak is running, then try again.";
         }
         if (exception instanceof ResponseStatusException response && response.getStatusCode().is4xxClientError()) {
             return response.getReason() == null ? "Check the profile details and try again." : response.getReason();

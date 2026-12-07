@@ -1,6 +1,6 @@
 # Complete Postman guide for Bharat OneID
 
-This guide explains how to import the local collection, sign in through Keycloak, and try both protected API requests. It assumes Docker Desktop is installed and the Bharat OneID services are running on your computer.
+This guide explains how to import the local collection, sign in through the app's custom OneID/password form, and try protected API requests. It assumes Docker Desktop is installed and the app and PostgreSQL are running.
 
 ## Beginner words
 
@@ -8,10 +8,9 @@ This guide explains how to import the local collection, sign in through Keycloak
 - An **API** is a way for one program to ask another program for information or an action.
 - A **request** is the method (such as GET) plus the URL and any needed authorization.
 - **GET** means “read information.” These two GET requests do not create or change data.
-- An **access token** is a short-lived signed pass that Postman sends to prove you signed in.
-- **OAuth 2.0** is the sign-in method Postman uses to request that token from Keycloak.
-- **PKCE** (pronounced “pixie”) adds a one-time safety check to the browser sign-in flow.
-- A **collection** is a saved folder of requests. This collection stores the OAuth settings once, and both requests inherit those settings.
+- A **session cookie** is a private value Postman stores after sign-in and sends with later requests.
+- A **CSRF token** is a per-session value required by the login form and any request that changes data.
+- A **collection** is a saved folder of requests and settings.
 
 ## Before opening Postman
 
@@ -28,7 +27,7 @@ This guide explains how to import the local collection, sign in through Keycloak
    docker compose up --build -d
    ```
 
-   Docker Compose starts the app, Keycloak (the sign-in service), and PostgreSQL (the database). If they are already running and healthy, you can leave them running.
+   Docker Compose starts only the app. PostgreSQL is hosted by Supabase and must be configured in `.env` first.
 
 4. Check the app at [http://localhost:8080/actuator/health](http://localhost:8080/actuator/health). It should show `"status":"UP"`.
 
@@ -42,46 +41,18 @@ This guide explains how to import the local collection, sign in through Keycloak
 
 Importing creates a new collection. It does not change requests that were already open in Postman.
 
-## Get a fresh sign-in token
+## Sign in from Postman
 
-The browser demo and Postman sign-in are separate. Signing into the website does not automatically sign Postman in.
+1. Select the collection's variables or a private local environment and set `oneIdNumber` and `password` to the values from your local demo account. Do not sync these credentials to a shared workspace.
+2. Send **GET Sign-in page**. Its test script reads the CSRF form value into `csrfToken`; Postman also saves the session cookie.
+3. Send **POST Sign in**. It submits the OneID, password, and CSRF value. Postman follows the redirect and keeps the resulting `SESSION` cookie in its cookie jar.
+4. Send the GET requests. They reuse that cookie. Sign out of the website or clear Postman's cookie jar to end the API session.
 
-1. Select the **Bharat OneID - Local API** collection in the sidebar.
-2. Open its **Authorization** tab. The collection is configured to use OAuth 2.0 Authorization Code with PKCE.
-3. If you need to check the settings, they should be:
-
-   | Setting | Value |
-   |---|---|
-   | Auth Type | OAuth 2.0 |
-   | Grant Type | Authorization Code (With PKCE) |
-   | Callback URL | `https://oauth.pstmn.io/v1/callback` |
-   | Auth URL | `http://localhost:8081/realms/bharat-oneid/protocol/openid-connect/auth` |
-   | Access Token URL | `http://localhost:8081/realms/bharat-oneid/protocol/openid-connect/token` |
-   | Client ID | `bharat-oneid-api` |
-   | Client Secret | Leave empty |
-   | Code Challenge Method | SHA-256 |
-   | Scope | `openid oneid-api-audience` |
-   | Add authorization data to | Request Headers |
-
-   A **scope** is a permission label in the token. `oneid-api-audience` tells Bharat OneID that the token is intended for this API.
-
-4. Click **Get New Access Token**.
-5. A Keycloak sign-in window should appear. Leave it open and sign in using the fictional local demo account:
-
-   - Username: `demo-citizen`
-   - Password: `local-demo-change-me`
-
-6. When Postman shows the token, select **Proceed** if asked, then **Use Token**.
-
-The collection file contains no token. Postman gets a temporary token from Keycloak on your computer. Do not copy it into messages or share it; it acts like a temporary password.
-
-### If Postman shows a different callback URL
-
-If you selected **Authorize using browser**, Postman may display `https://oauth.pstmn.io/v1/browser-callback`. Put the exact callback Postman displays into the Callback URL setting. The local Keycloak client is configured to accept both Postman callback addresses.
+Postman does not use OAuth or bearer tokens for this project. Treat the session cookie like a password and do not share it.
 
 ## Send the two requests
 
-Both requests are saved in the collection and inherit its authorization settings. After selecting **Use Token**, select each request and click **Send**.
+Both requests are saved in the collection and use the session cookie created by **POST Sign in**. Select each request and click **Send**.
 
 ### Request 1: List the demo programs
 
@@ -99,24 +70,21 @@ This is fictional sample catalog data. It is not an official government program 
 - URL: `http://localhost:8080/api/v1/me`
 - Expected result: **200 OK** with a `personId` and an `issuer`.
 
-The `personId` is a random internal account reference made by Bharat OneID. The issuer identifies Keycloak as the sign-in service. The response should not contain your password or access token.
+The `personId` is a random internal account reference made by Bharat OneID. The issuer is a fixed local identifier. The response should not contain your password or session cookie.
 
 ## Understand common errors
 
 | What you see | What it means | What to do |
 |---|---|---|
 | `200 OK` | The request worked. | Read the JSON response. |
-| `401 Unauthorized` | The request did not include a valid access token, or it expired. | Open the collection's Authorization tab, get a fresh token, click **Use Token**, and resend. Make sure the request inherits authorization from the collection. |
-| `403 Forbidden` | The token was accepted, but the request lacks the required API permission, or the running app has old security settings. | Confirm the scope is `openid oneid-api-audience`, then run `docker compose up --build -d` from the project folder and retry. |
+| `401 Unauthorized` | The request does not have a signed-in session. | Send **GET Sign-in page** and **POST Sign in** again. |
+| `403 Forbidden` | The account lacks a required role, or a state-changing request has an invalid CSRF token. | Check the account role or fetch a fresh login form and CSRF value. |
 | `404 Not Found` | The URL is not recognized. | Check the URL spelling and confirm the latest app is running. |
-| Connection refused / site cannot be reached | The app or Keycloak is not reachable on that port. | Check Docker Desktop, run `docker compose ps`, and check the health link above. |
-| `invalid_grant: Invalid refresh token` | Postman tried to reuse an old refresh token. | In the Authorization tab, open the token list and **Manage Tokens**, remove the old token, then click **Get New Access Token**. Do not click **Refresh Token**. |
-| `Authentication window was closed` | The sign-in window closed before Keycloak finished signing in. | Click **Get New Access Token** again and keep the window open through login and redirect. |
-| `Invalid protocol for auth URL` | The authorization URL is mistyped or has extra text. | Replace it with the exact Auth URL from the settings table. It starts with `http://`. |
+| Connection refused / site cannot be reached | The app is not reachable on that port. | Check Docker Desktop, run `docker compose ps`, and check the health link above. |
 
 ### Check whether a request is sending a token
 
-Select a request, open its **Authorization** tab, and confirm it says **Inherit auth from parent** or **OAuth 2.0** using the collection's token. Postman adds the access token to the `Authorization` request header after **Use Token**. Do not manually add a second Authorization header.
+Select **GET Sign-in page** before **POST Sign in**. Postman should show a `SESSION` cookie for `localhost` in its cookie manager. No `Authorization` header is required.
 
 If **GET List programs** returns `200 OK` but **GET My OneID account** returns `401`, copy the `/api/v1/me` response body and share it without any token. The response body helps identify the remaining cause.
 
@@ -128,4 +96,4 @@ When you are finished, run this from the project folder:
 docker compose down
 ```
 
-This stops the app, Keycloak, and PostgreSQL containers but keeps the local database volume. Do not use `docker compose down -v` unless you intentionally want to delete the local database data.
+This stops the app container. Supabase remains online and retains the database.

@@ -16,7 +16,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import in.bharatoneid.security.OneIdPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -54,7 +54,7 @@ public class OneIdProfilePageController {
     }
 
     @GetMapping("/profile")
-    public String profile(@AuthenticationPrincipal OidcUser user, Model model,
+    public String profile(@AuthenticationPrincipal OneIdPrincipal user, Model model,
             @RequestParam(required = false) String hardwarePaired) {
         var person = accounts.find(user.getIssuer().toString(), user.getSubject());
         var profile = profiles.getOrCreate(person.getId());
@@ -68,7 +68,7 @@ public class OneIdProfilePageController {
 
     @GetMapping("/profile/hardware")
     public String hardwareSetup(@RequestParam(defaultValue = "setup") String purpose,
-            @AuthenticationPrincipal OidcUser user, HttpSession session, Model model) {
+            @AuthenticationPrincipal OneIdPrincipal user, HttpSession session, Model model) {
         var person = accounts.find(user.getIssuer().toString(), user.getSubject());
         boolean alreadyPaired = registrations.hasHardwareForPerson(person.getId());
         // The old default setup page only displayed scans and never saved them.
@@ -103,7 +103,7 @@ public class OneIdProfilePageController {
     @ResponseBody
     public Map<String, Object> recordPairingFactor(@RequestParam String factor,
             @RequestParam String credential, @RequestParam String challenge,
-            @AuthenticationPrincipal OidcUser user, HttpSession session) {
+            @AuthenticationPrincipal OneIdPrincipal user, HttpSession session) {
         requirePairingChallenge(session, challenge);
         var person = accounts.find(user.getIssuer().toString(), user.getSubject());
         if (registrations.hasHardwareForPerson(person.getId())) {
@@ -139,7 +139,7 @@ public class OneIdProfilePageController {
     }
 
     @PostMapping("/profile/hardware/pair")
-    public String savePairing(@AuthenticationPrincipal OidcUser user, HttpSession session,
+    public String savePairing(@AuthenticationPrincipal OneIdPrincipal user, HttpSession session,
             RedirectAttributes redirectAttributes) {
         var person = accounts.find(user.getIssuer().toString(), user.getSubject());
         Object slot = session.getAttribute(PAIR_SLOT);
@@ -175,7 +175,7 @@ public class OneIdProfilePageController {
     @ResponseBody
     public HardwareAuthorization authorizeHardwareEdit(@RequestParam String factor,
             @RequestParam String credential, @RequestParam String challenge,
-            @AuthenticationPrincipal OidcUser user, HttpSession session) {
+            @AuthenticationPrincipal OneIdPrincipal user, HttpSession session) {
         if (!Set.of("rfid", "fingerprint").contains(factor)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported hardware factor.");
         }
@@ -199,7 +199,7 @@ public class OneIdProfilePageController {
     }
 
     @GetMapping("/profile/edit")
-    public String edit(@AuthenticationPrincipal OidcUser user, Model model,
+    public String edit(@AuthenticationPrincipal OneIdPrincipal user, Model model,
             @RequestParam(required = false) String saved, HttpSession session) {
         if (!hasHardwareEditAccess(session)) return "redirect:/profile/hardware?purpose=edit";
         var person = accounts.find(user.getIssuer().toString(), user.getSubject());
@@ -214,7 +214,7 @@ public class OneIdProfilePageController {
     }
 
     @PostMapping("/profile/edit")
-    public String updateProfile(@AuthenticationPrincipal OidcUser user,
+    public String updateProfile(@AuthenticationPrincipal OneIdPrincipal user,
             @RequestParam String displayName,
             @RequestParam String stateOrTerritory,
             @RequestParam String gender,
@@ -235,7 +235,7 @@ public class OneIdProfilePageController {
     }
 
     @PostMapping("/profile/documents")
-    public String upload(@AuthenticationPrincipal OidcUser user,
+    public String upload(@AuthenticationPrincipal OneIdPrincipal user,
             @RequestParam String category, @RequestParam(defaultValue = "") String displayName,
             @RequestParam("image") MultipartFile image, HttpSession session) {
         if (!hasHardwareEditAccess(session)) return "redirect:/profile/hardware?purpose=edit";
@@ -245,7 +245,7 @@ public class OneIdProfilePageController {
     }
 
     @GetMapping("/profile/documents/{id}/image")
-    public ResponseEntity<byte[]> image(@AuthenticationPrincipal OidcUser user, @PathVariable UUID id) {
+    public ResponseEntity<byte[]> image(@AuthenticationPrincipal OneIdPrincipal user, @PathVariable UUID id) {
         var person = accounts.find(user.getIssuer().toString(), user.getSubject());
         var image = documents.image(person.getId(), id);
         if (image == null) return ResponseEntity.notFound().build();
@@ -255,7 +255,7 @@ public class OneIdProfilePageController {
     }
 
     @PostMapping("/profile/documents/{id}/delete")
-    public String delete(@AuthenticationPrincipal OidcUser user, @PathVariable UUID id, HttpSession session) {
+    public String delete(@AuthenticationPrincipal OneIdPrincipal user, @PathVariable UUID id, HttpSession session) {
         if (!hasHardwareEditAccess(session)) return "redirect:/profile/hardware?purpose=edit";
         var person = accounts.find(user.getIssuer().toString(), user.getSubject());
         documents.delete(person.getId(), id);

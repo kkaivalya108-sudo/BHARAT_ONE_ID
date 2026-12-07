@@ -5,13 +5,10 @@ import java.util.UUID;
 import in.bharatoneid.identity.application.IdentityAccountService;
 import in.bharatoneid.identity.application.OneIdProfileService;
 import in.bharatoneid.identity.persistence.Person;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/v1/me")
@@ -26,10 +23,7 @@ public class CurrentUserController {
     }
 
     @GetMapping
-    public CurrentUserResponse currentUser(@AuthenticationPrincipal Jwt token) {
-        if (token.getSubject() == null || token.getIssuer() == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Access token is missing required identity claims");
-        }
+    public CurrentUserResponse currentUser(@AuthenticationPrincipal OneIdPrincipal token) {
         Person person = accounts.findOrCreate(token.getIssuer().toString(), token.getSubject());
         var profile = profiles.find(person.getId());
         return new CurrentUserResponse(person.getId(), person.getIdentityIssuer(),

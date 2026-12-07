@@ -11,7 +11,7 @@ import java.util.UUID;
 import java.util.ArrayList;
 import java.util.Comparator;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import in.bharatoneid.security.OneIdPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -47,7 +47,7 @@ public class ApplicationPageController {
     @GetMapping("/programs/{programId}")
     public String programDetails(@PathVariable UUID programId,
             @RequestParam(required = false) String error,
-            @AuthenticationPrincipal OidcUser user, Model model) {
+            @AuthenticationPrincipal OneIdPrincipal user, Model model) {
         var person = accounts.find(user.getIssuer().toString(), user.getSubject());
         var profile = profiles.getOrCreate(person.getId());
         var program = programs.findActiveProgram(programId);
@@ -62,7 +62,7 @@ public class ApplicationPageController {
     public String submitDemoApplication(@PathVariable UUID programId,
             @RequestParam(defaultValue = "false") boolean demoAcknowledged,
             @RequestParam UUID idempotencyKey,
-            @AuthenticationPrincipal OidcUser user) {
+            @AuthenticationPrincipal OneIdPrincipal user) {
         if (!demoAcknowledged) {
             return "redirect:/programs/" + programId + "?error=acknowledgement-required";
         }
@@ -73,7 +73,7 @@ public class ApplicationPageController {
     }
 
     @GetMapping("/applications")
-    public String myApplications(@AuthenticationPrincipal OidcUser user,
+    public String myApplications(@AuthenticationPrincipal OneIdPrincipal user,
             @RequestParam(required = false) String submitted,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "ALL") DemoApplicationStatus status,
@@ -117,7 +117,7 @@ public class ApplicationPageController {
 
     @GetMapping("/applications/{applicationId}")
     public String applicationDetails(@PathVariable UUID applicationId,
-            @AuthenticationPrincipal OidcUser user,
+            @AuthenticationPrincipal OneIdPrincipal user,
             @RequestParam(required = false) String submitted,
             @RequestParam(required = false) String withdrawn,
             @RequestParam(defaultValue = "0") int returnPage,
@@ -135,7 +135,7 @@ public class ApplicationPageController {
 
     @PostMapping("/applications/{applicationId}/withdraw")
     public String withdrawDemoApplication(@PathVariable UUID applicationId,
-            @AuthenticationPrincipal OidcUser user,
+            @AuthenticationPrincipal OneIdPrincipal user,
             @RequestParam(defaultValue = "0") int returnPage,
             @RequestParam(defaultValue = "ALL") DemoApplicationStatus returnStatus,
             @RequestParam(required = false) UUID returnProgramId,
@@ -153,7 +153,7 @@ public class ApplicationPageController {
 
     @PostMapping("/applications/{applicationId}/information-provided")
     public String confirmInformationProvided(@PathVariable UUID applicationId,
-            @AuthenticationPrincipal OidcUser user) {
+            @AuthenticationPrincipal OneIdPrincipal user) {
         Person person = accounts.find(user.getIssuer().toString(), user.getSubject());
         applications.confirmDemoInformationProvided(applicationId, person.getId());
         return "redirect:/applications/" + applicationId;

@@ -6,7 +6,7 @@ import in.bharatoneid.identity.application.IdentityAccountService;
 import in.bharatoneid.program.application.ProgramAdminService;
 import in.bharatoneid.program.application.ProgramCatalogService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import in.bharatoneid.security.OneIdPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -52,7 +52,7 @@ public class ApplicationAdministrationPageController {
             @RequestParam(defaultValue = "") String maximumIncome,
             @RequestParam(defaultValue = "") String requiredCaste,
             @RequestParam(defaultValue = "") String requiredDocument,
-            @AuthenticationPrincipal OidcUser user, RedirectAttributes redirectAttributes) {
+            @AuthenticationPrincipal OneIdPrincipal user, RedirectAttributes redirectAttributes) {
         var staff = accounts.find(user.getIssuer().toString(), user.getSubject());
         programAdmin.create(staff.getId(), code, name, summary, criteriaSummary, sourceName,
                 sourceUrl, eligibleState, minimumAge, maximumIncome, requiredCaste, requiredDocument);
@@ -79,7 +79,7 @@ public class ApplicationAdministrationPageController {
     @PostMapping("/applications/{applicationId}/review")
     public String review(@PathVariable UUID applicationId,
             @RequestParam ReviewDecision decision,
-            @AuthenticationPrincipal OidcUser user,
+            @AuthenticationPrincipal OneIdPrincipal user,
             RedirectAttributes redirectAttributes) {
         var staffAccount = accounts.find(user.getIssuer().toString(), user.getSubject());
         administration.review(applicationId, staffAccount.getId(), decision);

@@ -19,7 +19,7 @@ The app only accepts an incoming ID if it is a valid UUID. Otherwise it creates 
 
 ## Metrics endpoint
 
-An approved API client can request the overall metrics list at `GET /actuator/metrics`, or a specific metric such as `GET /actuator/metrics/http.server.requests`. The request must include an unexpired bearer access token with the `oneid-api-audience` scope. A **bearer token** is a signed, short-lived credential sent in the `Authorization` request header. Do not paste a real token into a chat or save it in a shared file.
+An admin can request the overall metrics list at `GET /actuator/metrics`, or a specific metric such as `GET /actuator/metrics/http.server.requests`, while signed in with an account assigned the `ONEID_ADMIN` role. Metrics requests use the session cookie. Do not share session cookies or save them in shared files.
 
 The request metric reports counts and timing measurements. Spring groups measurements by tags such as HTTP method, response status, and route pattern. A **route pattern** is the template for a URL (for example, `/programs/{programId}`), rather than a specific record ID.
 
@@ -37,5 +37,5 @@ The request metric reports counts and timing measurements. Spring groups measure
 - `src/main/java/in/bharatoneid/common/web/CorrelationIdFilter.java` creates or validates the ID, adds it to the response, and puts it in the request's logging context.
 - `src/main/resources/application.yaml` tells the console logger to print the ID.
 - `src/main/resources/application.yaml` exposes the built-in metrics endpoint.
-- `src/main/java/in/bharatoneid/security/SecurityConfiguration.java` requires the API audience scope for metrics requests.
+- `src/main/java/in/bharatoneid/security/SecurityConfiguration.java` requires the `ONEID_ADMIN` role for metrics requests.
 - `docs/architecture.md` records the request-correlation decision.

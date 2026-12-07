@@ -14,7 +14,7 @@ After signing in to Bharat OneID in a browser, choose **Browse demo programs** t
 
 ## View it locally
 
-Start or rebuild the local app with `docker compose up --build -d`. Then open `http://localhost:8080`, sign in with the local fictional Keycloak demo account, and choose **Browse demo programs**. The catalog page is at `http://localhost:8080/programs` and requires the browser session created by sign-in.
+Start or rebuild the local app with `docker compose up --build -d`. Then open `http://localhost:8080`, sign in with the OneID number and password created during signup, and choose **Browse demo programs**. The catalog page is at `http://localhost:8080/programs` and requires the browser session created by sign-in.
 
 ## New terms
 

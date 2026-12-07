@@ -1,6 +1,6 @@
 # Bharat OneID hardware learning prototype
 
-This folder contains a standalone PN532 card test and the combined RC522/fingerprint sketch used by the local website. The combined board communicates with the website through USB serial; it does not need Wi-Fi. Browser sign-in still uses the OneID number and password through Keycloak.
+This folder contains a standalone PN532 card test and the combined RC522/fingerprint sketch used by the local website. The combined board communicates with the website through USB serial; it does not need Wi-Fi. Browser sign-in uses the OneID number and password stored by the application in PostgreSQL.
 
 ## Which example should I use?
 
@@ -74,7 +74,7 @@ The PN532 sketch is a standalone reader test for a PN532 board only. It prints a
 
 ## What is and is not connected
 
-The Hardware Demo captures the card first, then enrolls a fingerprint. The server session keeps the card digest and fingerprint slot until signup creates a OneID row in the local database. Ordinary sign-in still uses the OneID number and password. Either a matching sensor slot or paired card digest can open the profile editor briefly after sign-in. All board-to-site messages travel through USB serial. LED color reports a local sensor result only; green does not mean that Keycloak or the website approved a login.
+The Hardware Demo captures the card first, then enrolls a fingerprint. The server session keeps the card digest and fingerprint slot until signup creates a OneID row in Supabase PostgreSQL. Ordinary sign-in uses the OneID number and password. Either a matching sensor slot or paired card digest can open the profile editor briefly after sign-in. All board-to-site messages travel through USB serial. LED color reports a local sensor result only; green does not mean that the website approved a login.
 
 This is a learning integration, not secure account verification. The ESP32 does not cryptographically prove its identity to the server, so a browser or USB serial tool can imitate sensor messages. The RC522 does not authenticate a card and its UID can be cloned. Fingerprint matching stays inside the sensor and only the matched slot leaves it. A card tap or fingerprint match never automatically reveals a profile; the user must already be signed in.
 

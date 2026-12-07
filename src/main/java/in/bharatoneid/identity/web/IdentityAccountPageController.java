@@ -3,7 +3,7 @@ package in.bharatoneid.identity.web;
 import in.bharatoneid.identity.application.IdentityAccountService;
 import in.bharatoneid.identity.application.OneIdProfileService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import in.bharatoneid.security.OneIdPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,7 +20,7 @@ public class IdentityAccountPageController {
     }
 
     @GetMapping("/account")
-    public String account(@AuthenticationPrincipal OidcUser user, Model model) {
+    public String account(@AuthenticationPrincipal OneIdPrincipal user, Model model) {
         var account = accounts.find(user.getIssuer().toString(), user.getSubject());
         populateAccount(model, account);
         model.addAttribute("profile", profiles.getOrCreate(account.getId()));
